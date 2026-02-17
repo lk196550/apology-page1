@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>谢谢原谅</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .thank-you-image {
+            width: 400px;
+            height: 400px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .thank-you-image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        p {
+            color: #666;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .thank-you-image {
+                width: 300px;
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            p {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>谢谢你的原谅！</h1>
+        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=anime%20character%20bubu%20happy%20smiling%20cute%20style%20thank%20you&image_size=square" alt="谢谢" class="thank-you-image" onclick="exitWebsite()">
+        <p>点击图片退出网站</p>
+    </div>
+    
+    <script>
+        function exitWebsite() {
+            // 关闭当前窗口
+            window.close();
+        }
+    </script>
+</body>
+</html>

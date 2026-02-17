@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>道歉网页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .bubu-image {
+            width: 300px;
+            height: 300px;
+            margin-bottom: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .forgive-text {
+            position: absolute;
+            font-size: 24px;
+            font-weight: bold;
+            color: #f44336;
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            animation: fadeIn 0.5s ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            position: relative;
+            width: 100%;
+            min-height: 200px;
+            pointer-events: none;
+        }
+        
+        .buttons-container.fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .buttons-container button {
+            pointer-events: auto;
+        }
+        
+        button {
+            width: 100px;
+            height: 50px;
+            font-size: 14px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .forgive-btn {
+            background-color: yellow;
+            color: black;
+        }
+        
+        .forgive-btn:hover {
+            background-color: #ffff66;
+            transform: scale(1.05);
+        }
+        
+        .not-forgive-btn {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .not-forgive-btn:hover {
+            background-color: #da190b;
+            transform: scale(1.05);
+        }
+        
+        @media (max-width: 768px) {
+            .bubu-image {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .buttons-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            button {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>对不起，请原谅我！</h1>
+        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=anime%20boy%20big%20head%20shot%20bowing%20apologetically%20cute%20style%20gif%20animation&image_size=square" alt="男孩道歉" class="bubu-image">
+        <div class="buttons-container">
+            <button class="forgive-btn" onclick="goToNextPage()">原谅</button>
+            <button class="not-forgive-btn" onclick="moveNotForgive()">不原谅</button>
+        </div>
+    </div>
+    
+    <script>
+        let forgiveCount = 1;
+        let forgiveBtnSize = 1;
+        let notForgiveBtnSize = 1;
+        
+        function moveNotForgive() {
+            // 获取不原谅按钮
+            const notForgiveBtn = document.querySelector('.not-forgive-btn');
+            // 获取按钮容器
+            const container = document.querySelector('.buttons-container');
+            
+            // 按钮容器变为全屏模式
+            container.classList.add('fullscreen');
+            
+            // 不原谅按钮逐渐变小
+            notForgiveBtnSize *= 0.8;
+            notForgiveBtn.style.transform = `scale(${notForgiveBtnSize})`;
+            
+            // 随机移动不原谅按钮，确保不与其他按钮重叠
+            const existingBtns = Array.from(container.querySelectorAll('button')).filter(btn => btn !== notForgiveBtn);
+            let isOverlap = true;
+            let attempts = 0;
+            const maxAttempts = 100;
+            
+            while (isOverlap && attempts < maxAttempts) {
+                // 满屏范围内随机位置
+                const maxX = window.innerWidth - 100;
+                const maxY = window.innerHeight - 50;
+                
+                const randomX = Math.floor(Math.random() * maxX);
+                const randomY = Math.floor(Math.random() * maxY);
+                
+                notForgiveBtn.style.position = 'absolute';
+                notForgiveBtn.style.left = `${randomX}px`;
+                notForgiveBtn.style.top = `${randomY}px`;
+                
+                isOverlap = isOverlapping(notForgiveBtn, existingBtns);
+                attempts++;
+            }
+            
+            // 生成更多原谅按钮
+            generateForgiveButtons();
+        }
+        
+        function isOverlapping(newBtn, existingBtns) {
+            const newRect = newBtn.getBoundingClientRect();
+            const newScale = parseFloat(newBtn.style.transform.replace('scale(', '')) || 1;
+            
+            for (let btn of existingBtns) {
+                const btnRect = btn.getBoundingClientRect();
+                const btnScale = parseFloat(btn.style.transform.replace('scale(', '')) || 1;
+                
+                // 检查是否重叠
+                const isOverlap = !(newRect.right < btnRect.left || 
+                                  newRect.left > btnRect.right || 
+                                  newRect.bottom < btnRect.top || 
+                                  newRect.top > btnRect.bottom);
+                
+                // 大按钮不可覆盖小按钮，小按钮可以覆盖大按钮
+                // 额外规则：原谅按钮不能覆盖不原谅按钮
+                if (isOverlap && (newScale >= btnScale || newBtn.classList.contains('forgive-btn') && btn.classList.contains('not-forgive-btn'))) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+        
+        function generateForgiveButtons() {
+            const container = document.querySelector('.buttons-container');
+            const body = document.body;
+            const existingBtns = Array.from(container.querySelectorAll('button'));
+            
+            // 指数增长生成原谅按钮
+            for (let i = 0; i < forgiveCount; i++) {
+                const newBtn = document.createElement('button');
+                newBtn.className = 'forgive-btn';
+                newBtn.textContent = '原谅';
+                newBtn.onclick = goToNextPage;
+                
+                // 原谅按钮逐渐变大
+                forgiveBtnSize *= 1.2;
+                newBtn.style.transform = `scale(${forgiveBtnSize})`;
+                
+                // 随机位置，确保不与现有按钮重叠
+                let isOverlap = true;
+                let attempts = 0;
+                const maxAttempts = 100;
+                
+                while (isOverlap && attempts < maxAttempts) {
+                    // 满屏范围内随机位置
+                    const maxX = window.innerWidth - 100;
+                    const maxY = window.innerHeight - 50;
+                    
+                    const randomX = Math.floor(Math.random() * maxX);
+                    const randomY = Math.floor(Math.random() * maxY);
+                    
+                    newBtn.style.position = 'absolute';
+                    newBtn.style.left = `${randomX}px`;
+                    newBtn.style.top = `${randomY}px`;
+                    
+                    // 临时添加到DOM以获取尺寸
+                    container.appendChild(newBtn);
+                    isOverlap = isOverlapping(newBtn, existingBtns);
+                    
+                    if (isOverlap) {
+                        container.removeChild(newBtn);
+                    }
+                    
+                    attempts++;
+                }
+                
+                if (!isOverlap) {
+                    existingBtns.push(newBtn);
+                }
+            }
+            
+            // 生成满屏原谅文字
+            for (let i = 0; i < forgiveCount * 2; i++) {
+                const forgiveText = document.createElement('div');
+                forgiveText.className = 'forgive-text';
+                forgiveText.textContent = '原谅他吧';
+                
+                // 随机位置
+                const maxX = window.innerWidth - 100;
+                const maxY = window.innerHeight - 50;
+                
+                const randomX = Math.floor(Math.random() * maxX);
+                const randomY = Math.floor(Math.random() * maxY);
+                
+                forgiveText.style.left = `${randomX}px`;
+                forgiveText.style.top = `${randomY}px`;
+                
+                body.appendChild(forgiveText);
+            }
+            
+            // 增加下次生成的数量
+            forgiveCount *= 2;
+        }
+        
+        function goToNextPage() {
+            // 获取按钮容器
+            const container = document.querySelector('.buttons-container');
+            // 按钮容器变为全屏模式
+            container.classList.add('fullscreen');
+            // 延迟跳转，让用户看到全屏效果
+            setTimeout(() => {
+                window.location.href = 'page2.html';
+            }, 500);
+        }
+    </script>
+</body>
+</html>
